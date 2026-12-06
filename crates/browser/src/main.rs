@@ -1,4 +1,4 @@
-use pi_browser_protocol::{
+use browser_chat_protocol::{
     self as wire, ErrorCode, Hello, IO_TIMEOUT, Operation, Output, READ_TIMEOUT, ServiceMessage,
     VERSION,
 };

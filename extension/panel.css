@@ -13,4 +13,4 @@ details, #last-read { margin-top: 4px; }
 summary { cursor: pointer; }
 p { margin: 5px 0; }
 #last-read { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+iframe:not([hidden]) { flex: 1; min-height: 0; width: 100%; border: 0; }

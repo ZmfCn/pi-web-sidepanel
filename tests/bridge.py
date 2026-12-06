@@ -10,8 +10,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-DAEMON = ROOT / 'target/debug/pi-browserd'
-CLI = ROOT / 'target/debug/pi-browser'
+DAEMON = ROOT / 'target/debug/browser-chatd'
+CLI = ROOT / 'target/debug/browser-chat'
 ORIGIN = 'chrome-extension://dacbjclpcfigfphojnokdmfcdjlnhmnm/'
 
 
@@ -61,7 +61,7 @@ class Bridge(unittest.TestCase):
     def start(self):
         daemon = self.spawn(DAEMON, 'serve')
         self.assertTrue(select.select([daemon.stderr], [], [], 5)[0])
-        self.assertIn(b'pi-browserd ready', daemon.stderr.readline())
+        self.assertIn(b'browser-chatd ready', daemon.stderr.readline())
         return daemon
 
     def attach(self):
@@ -73,7 +73,25 @@ class Bridge(unittest.TestCase):
     def stop(self, daemon):
         daemon.send_signal(signal.SIGTERM)
         self.assertEqual(daemon.wait(timeout=5), 0)
-        self.assertFalse((Path(self.root.name) / '.pi-web-sidepanel/run.sock').exists())
+        self.assertFalse((Path(self.root.name) / '.browser-chat-sidepanel/run.sock').exists())
+
+    def test_native_host_install_and_uninstall_preserve_legacy(self):
+        directory = Path(self.root.name) / 'Library/Application Support/Google/Chrome/NativeMessagingHosts'
+        directory.mkdir(parents=True)
+        legacy = directory / 'io.pi_web_sidepanel.browser.json'
+        legacy.write_text('legacy host remains unchanged')
+        result = subprocess.run([DAEMON, 'install-native-host'], env=self.env, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest = directory / 'io.browser_chat_sidepanel.browser.json'
+        data = json.loads(manifest.read_text())
+        self.assertEqual(data['name'], 'io.browser_chat_sidepanel.browser')
+        self.assertEqual(data['allowed_origins'], [ORIGIN])
+        self.assertEqual(Path(data['path']), DAEMON.resolve())
+        self.assertEqual(legacy.read_text(), 'legacy host remains unchanged')
+        result = subprocess.run([DAEMON, 'uninstall-native-host'], env=self.env, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(manifest.exists())
+        self.assertEqual(legacy.read_text(), 'legacy host remains unchanged')
 
     def test_native_transport_and_reconnect(self):
         self.assertEqual(self.run_cli('status')['error']['code'], 'SERVICE_UNAVAILABLE')

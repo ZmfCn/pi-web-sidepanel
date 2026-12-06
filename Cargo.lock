@@ -9,6 +9,36 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
+name = "browser-chat"
+version = "0.2.0"
+dependencies = [
+ "browser-chat-protocol",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "browser-chat-protocol"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "browser-chatd"
+version = "0.2.0"
+dependencies = [
+ "browser-chat-protocol",
+ "libc",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "bytes"
 version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -87,36 +117,6 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
-
-[[package]]
-name = "pi-browser"
-version = "0.1.0"
-dependencies = [
- "pi-browser-protocol",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "pi-browser-protocol"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "pi-browserd"
-version = "0.1.0"
-dependencies = [
- "libc",
- "pi-browser-protocol",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
-]
 
 [[package]]
 name = "pin-project-lite"

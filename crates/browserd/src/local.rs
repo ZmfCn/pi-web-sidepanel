@@ -1,4 +1,4 @@
-use pi_browser_protocol::{EXTENSION_ORIGIN, HOST_NAME, home, socket_path};
+use browser_chat_protocol::{EXTENSION_ORIGIN, HOST_NAME, home, socket_path};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File, OpenOptions},
@@ -142,7 +142,7 @@ fn install(path: &Path, executable: PathBuf) -> io::Result<()> {
         &mut file,
         &NativeManifest {
             name: HOST_NAME.into(),
-            description: "Pi Web Side Panel local browser bridge".into(),
+            description: "Browser Chat Side Panel local browser bridge".into(),
             path: executable,
             kind: "stdio".into(),
             allowed_origins: vec![EXTENSION_ORIGIN.into()],
@@ -208,7 +208,7 @@ mod tests {
     fn manifest_install_upgrade_and_remove() {
         let tmp = tempfile::tempdir().unwrap();
         let path = tmp.path().join("native/host.json");
-        let exe = PathBuf::from("/example/pi-browserd");
+        let exe = PathBuf::from("/example/browser-chatd");
         install(&path, exe.clone()).unwrap();
         let value: NativeManifest = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         assert_eq!(value.path, exe);

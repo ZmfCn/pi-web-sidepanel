@@ -1,7 +1,7 @@
 mod local;
 mod service;
 
-use pi_browser_protocol::{
+use browser_chat_protocol::{
     self as wire, BrowserReply, EXTENSION_ORIGIN, ErrorCode, Hello, IO_TIMEOUT, Output,
     ServiceMessage, VERSION,
 };
@@ -79,18 +79,18 @@ async fn main() -> ExitCode {
         Some("install-native-host") if args.len() == 1 => local::configure_native_host(true),
         Some("uninstall-native-host") if args.len() == 1 => local::configure_native_host(false),
         Some("--help" | "-h") if args.len() == 1 => {
-            println!("Usage: pi-browserd serve | install-native-host | uninstall-native-host");
+            println!("Usage: browser-chatd serve | install-native-host | uninstall-native-host");
             return ExitCode::SUCCESS;
         }
         _ => Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            "Usage: pi-browserd serve | install-native-host | uninstall-native-host",
+            "Usage: browser-chatd serve | install-native-host | uninstall-native-host",
         )),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("pi-browserd: {error}");
+            eprintln!("browser-chatd: {error}");
             ExitCode::FAILURE
         }
     }

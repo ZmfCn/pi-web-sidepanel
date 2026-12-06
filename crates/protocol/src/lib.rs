@@ -6,7 +6,7 @@ pub const VERSION: u8 = 1;
 pub const MAX_FRAME: usize = 256 * 1024;
 pub const READ_TIMEOUT: Duration = Duration::from_secs(5);
 pub const IO_TIMEOUT: Duration = Duration::from_secs(2);
-pub const HOST_NAME: &str = "io.pi_web_sidepanel.browser";
+pub const HOST_NAME: &str = "io.browser_chat_sidepanel.browser";
 pub const EXTENSION_ORIGIN: &str = "chrome-extension://dacbjclpcfigfphojnokdmfcdjlnhmnm/";
 
 pub fn home() -> io::Result<PathBuf> {
@@ -17,7 +17,7 @@ pub fn home() -> io::Result<PathBuf> {
 }
 
 pub fn socket_path() -> io::Result<PathBuf> {
-    Ok(home()?.join(".pi-web-sidepanel/run.sock"))
+    Ok(home()?.join(".browser-chat-sidepanel/run.sock"))
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
@@ -66,9 +66,9 @@ pub enum ErrorCode {
 impl ErrorCode {
     pub fn message(self) -> &'static str {
         match self {
-            Self::Usage => "Usage: pi-browser status | page text | page selection",
-            Self::ServiceUnavailable => "Local service is unavailable; start pi-browserd serve.",
-            Self::NoPanel => "Open the Pi Web side panel in Chrome.",
+            Self::Usage => "Usage: browser-chat status | page text | page selection",
+            Self::ServiceUnavailable => "Local service is unavailable; start browser-chatd serve.",
+            Self::NoPanel => "Open the Browser Chat Side Panel in Chrome.",
             Self::PanelTaken => "Another Chrome side panel is already connected.",
             Self::Busy => "Another browser read is in progress; try again.",
             Self::Timeout => "The browser did not respond before the read deadline.",

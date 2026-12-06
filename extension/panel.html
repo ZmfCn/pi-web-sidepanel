@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pi Web Side Panel</title>
+  <title>Browser Chat Side Panel</title>
   <link rel="stylesheet" href="panel.css">
   <script type="module" src="panel.js"></script>
 </head>
@@ -11,16 +11,16 @@
   <header>
     <div class="bar">
       <strong>Side Panel</strong>
-      <a id="open-in-tab" href="http://127.0.0.1:30141/" target="_blank" rel="noopener noreferrer">Open in tab ↗</a>
+      <a id="open-in-tab" target="_blank" rel="noopener noreferrer" hidden>Open in tab ↗</a>
     </div>
     <details id="address-settings">
       <summary>Change address</summary>
       <form id="address-form" novalidate>
         <label for="address">Side panel address</label>
         <div class="address-row">
-          <input id="address" type="url" required autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:30141/">
+          <input id="address" type="url" required autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:port/">
           <button type="submit">Save</button>
-          <button type="button" id="address-reset">Reset</button>
+          <button type="button" id="address-reset">Clear</button>
         </div>
         <p id="address-error" role="alert" hidden></p>
       </form>
@@ -29,10 +29,10 @@
     <details>
       <summary>About tab access</summary>
       <p>While connected, any local process running as your macOS user can request visible text or selected text from the active tab in this Chrome window without confirmation. The caller may send it to a model. Close this panel to stop access.</p>
-      <p>If the page cannot load below, make sure it is running and permits embedding. Pi Web needs this extension in <code>PI_WEB_FRAME_ANCESTORS</code>. Some sites block embedding or require login.</p>
+      <p>If the page cannot load below, make sure it is running and permits embedding. Some sites block embedding or require login.</p>
     </details>
     <div id="last-read" aria-live="polite" hidden></div>
   </header>
-  <iframe title="Side panel website"></iframe>
+  <iframe title="Side panel website" hidden></iframe>
 </body>
 </html>

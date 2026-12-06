@@ -1,4 +1,3 @@
-export const DEFAULT_ADDRESS = 'http://127.0.0.1:30141/';
 export const ADDRESS_KEY = 'panelAddress';
 
 // A URL is user-configured, never executable extension code. Do not persist
@@ -15,7 +14,7 @@ export function normalizeAddress(value) {
 }
 
 export function effectiveAddress(value) {
-  return normalizeAddress(value) ?? DEFAULT_ADDRESS;
+  return normalizeAddress(value);
 }
 
 // Localhost aliases identify the same local web service even if the browser

@@ -1,12 +1,12 @@
 import {allowedTarget, extractPage} from './read-page.js';
-import {ADDRESS_KEY, DEFAULT_ADDRESS, effectiveAddress, normalizeAddress} from './address.mjs';
+import {ADDRESS_KEY, effectiveAddress, normalizeAddress} from './address.mjs';
 
-const HOST = 'io.pi_web_sidepanel.browser';
+const HOST = 'io.browser_chat_sidepanel.browser';
 const VERSION = 1;
 const status = document.getElementById('status');
 const lastRead = document.getElementById('last-read');
 const errors = {
-  SERVICE_UNAVAILABLE: 'Start the local service: pi-browserd serve',
+  SERVICE_UNAVAILABLE: 'Start the local service: browser-chatd serve',
   PANEL_TAKEN: 'The browser bridge is already connected to another side panel.',
   PROTOCOL: 'Browser bridge version mismatch. Update the extension and binaries together.',
 };
@@ -36,19 +36,24 @@ function showAddressError(message) {
 
 function applyAddress(value) {
   const address = effectiveAddress(value);
-  addressInput.value = address;
-  openInTab.href = address;
+  addressInput.value = address ?? '';
+  openInTab.hidden = !address;
+  if (address) openInTab.href = address;
+  else openInTab.removeAttribute('href');
   if (panelAddress !== address) {
     // A configuration change also invalidates a page read already in progress.
     windowEpoch++;
     panelAddress = address;
-    website.src = address;
+    website.hidden = !address;
+    if (address) website.src = address;
+    else website.removeAttribute('src');
   }
+  if (!address) addressSettings.open = true;
 }
 
-async function saveAddress(value) {
-  const address = normalizeAddress(value);
-  if (!address) {
+async function saveAddress(value, clear = false) {
+  const address = clear ? null : normalizeAddress(value);
+  if (!clear && !address) {
     showAddressError('Enter a valid HTTP or HTTPS URL without a username or password.');
     return;
   }
@@ -56,11 +61,12 @@ async function saveAddress(value) {
   buttons.forEach(button => { button.disabled = true; });
   const revisionBeforeSave = addressRevision;
   try {
-    await chrome.storage.local.set({[ADDRESS_KEY]: address});
+    if (clear) await chrome.storage.local.remove(ADDRESS_KEY);
+    else await chrome.storage.local.set({[ADDRESS_KEY]: address});
     // A newer storage change from another panel must not be overwritten.
     if (addressRevision === revisionBeforeSave) applyAddress(address);
     showAddressError('');
-    addressSettings.open = false;
+    addressSettings.open = !panelAddress;
   } catch {
     showAddressError('Could not save the address. Please try again.');
   } finally {
@@ -72,7 +78,7 @@ addressForm.addEventListener('submit', event => {
   event.preventDefault();
   void saveAddress(addressInput.value);
 });
-document.getElementById('address-reset').addEventListener('click', () => { void saveAddress(DEFAULT_ADDRESS); });
+document.getElementById('address-reset').addEventListener('click', () => { void saveAddress('', true); });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !(ADDRESS_KEY in changes)) return;
   addressRevision++;
@@ -87,8 +93,8 @@ try {
   const stored = await chrome.storage.local.get(ADDRESS_KEY);
   if (addressRevision === initialRevision) applyAddress(stored[ADDRESS_KEY]);
 } catch {
-  if (addressRevision === initialRevision) applyAddress(DEFAULT_ADDRESS);
-  showAddressError('Could not load the saved address; using the default.');
+  if (addressRevision === initialRevision) applyAddress(null);
+  showAddressError('Could not load the saved address. Please try again.');
   addressSettings.open = true;
 }
 
@@ -179,7 +185,7 @@ function connect() {
     port = undefined;
     cancelRead();
     const missing = message?.includes('not found');
-    status.textContent = errors[reason] ?? (missing ? 'Native Host missing. Run pi-browserd install-native-host.' : 'Browser bridge disconnected. Retrying…');
+    status.textContent = errors[reason] ?? (missing ? 'Native Host missing. Run browser-chatd install-native-host.' : 'Browser bridge disconnected. Retrying…');
     scheduleRetry();
   });
 

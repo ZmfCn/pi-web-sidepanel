@@ -1,14 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ADDRESS_KEY, DEFAULT_ADDRESS, effectiveAddress, normalizeAddress, sameService} from '../extension/address.mjs';
+import {ADDRESS_KEY, effectiveAddress, normalizeAddress, sameService} from '../extension/address.mjs';
 import {allowedTarget} from '../extension/read-page.js';
 
 test('normalizes valid configured addresses and keeps paths, queries, and fragments', () => {
   assert.equal(ADDRESS_KEY, 'panelAddress');
   assert.equal(normalizeAddress(' http://127.0.0.1:6768 '), 'http://127.0.0.1:6768/');
   assert.equal(normalizeAddress('https://EXAMPLE.com:443/app?x=1#here'), 'https://example.com/app?x=1#here');
-  assert.equal(effectiveAddress(undefined), DEFAULT_ADDRESS);
-  assert.equal(effectiveAddress('not a url'), DEFAULT_ADDRESS);
+  assert.equal(effectiveAddress(undefined), null);
+  assert.equal(effectiveAddress('not a url'), null);
 });
 
 test('rejects unsafe and malformed addresses', () => {
@@ -18,13 +18,13 @@ test('rejects unsafe and malformed addresses', () => {
   }
 });
 
-test('excludes both default and configured services including loopback aliases', () => {
+test('excludes the configured service including loopback aliases', () => {
   const orca = 'http://127.0.0.1:6768/app';
   for (const url of ['http://127.0.0.1:6768/chat', 'http://localhost:6768/', 'http://[::1]:6768/',
-    'http://127.0.0.2:6768/', 'http://foo.localhost:6768/', 'http://localhost:30141/']) {
+    'http://127.0.0.2:6768/', 'http://foo.localhost:6768/']) {
     assert.equal(allowedTarget(url, orca), false, url);
   }
-  for (const url of ['http://localhost:6769/', 'https://localhost:6768/', 'https://example.com/article']) {
+  for (const url of ['http://localhost:6769/', 'http://localhost:30141/', 'https://localhost:6768/', 'https://example.com/article']) {
     assert.equal(allowedTarget(url, orca), true, url);
   }
   assert.equal(allowedTarget('https://chat.example.com/private', 'https://chat.example.com/app'), false);

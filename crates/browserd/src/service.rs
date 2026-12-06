@@ -1,5 +1,5 @@
 use crate::local::{LocalSocket, uid};
-use pi_browser_protocol::{
+use browser_chat_protocol::{
     self as wire, BrowserReply, ErrorCode, Hello, IO_TIMEOUT, Operation, Output, READ_TIMEOUT,
     ServiceMessage, VERSION,
 };
@@ -196,7 +196,7 @@ pub async fn serve() -> io::Result<()> {
     let mut term = signal(SignalKind::terminate())?;
     let interrupt = tokio::signal::ctrl_c();
     tokio::pin!(interrupt);
-    eprintln!("pi-browserd ready: {}", wire::socket_path()?.display());
+    eprintln!("browser-chatd ready: {}", wire::socket_path()?.display());
     loop {
         tokio::select! {
             _ = term.recv() => return Ok(()),
@@ -219,7 +219,7 @@ pub async fn serve() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pi_browser_protocol::BrowserResult;
+    use browser_chat_protocol::BrowserResult;
 
     #[tokio::test]
     async fn one_panel_and_one_read_discarding_cancelled_replies() {

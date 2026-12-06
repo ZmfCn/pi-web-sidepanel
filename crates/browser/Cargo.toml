@@ -1,11 +1,11 @@
 [package]
-name = "pi-browser"
+name = "browser-chat"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = false
 
 [dependencies]
-pi-browser-protocol.workspace = true
+browser-chat-protocol.workspace = true
 serde_json.workspace = true
 tokio.workspace = true

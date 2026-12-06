@@ -1,10 +1,10 @@
-import {DEFAULT_ADDRESS, effectiveAddress, sameService} from './address.mjs';
+import {effectiveAddress, sameService} from './address.mjs';
 
-export function allowedTarget(value, panelAddress = DEFAULT_ADDRESS) {
+export function allowedTarget(value, panelAddress) {
   try {
     const url = new URL(value);
     return (url.protocol === 'http:' || url.protocol === 'https:') &&
-      !sameService(url.href, DEFAULT_ADDRESS) && !sameService(url.href, effectiveAddress(panelAddress)) &&
+      !sameService(url.href, effectiveAddress(panelAddress)) &&
       url.hostname !== 'chromewebstore.google.com' &&
       !(url.hostname === 'chrome.google.com' && /^\/webstore(?:\/|$)/.test(url.pathname));
   } catch {
