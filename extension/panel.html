@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pi Web Side Panel</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <strong>Pi Web</strong>
+      <a href="http://127.0.0.1:30141/" target="_blank" rel="noopener noreferrer">Open in tab ↗</a>
+    </div>
+    <div id="status" role="status">Connecting to browser bridge…</div>
+    <details>
+      <summary>About tab access</summary>
+      <p>While connected, any local process running as your macOS user can request visible text or selected text from the active tab in this Chrome window without confirmation. The caller may send it to a model. Close this panel to stop access.</p>
+      <p>If Pi Web cannot load below, make sure it is running and allows this extension in <code>PI_WEB_FRAME_ANCESTORS</code>.</p>
+    </details>
+    <div id="last-read" aria-live="polite" hidden></div>
+  </header>
+  <iframe title="Pi Web" src="http://127.0.0.1:30141/"></iframe>
+</body>
+</html>

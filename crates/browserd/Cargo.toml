@@ -1,0 +1,14 @@
+[package]
+name = "pi-browserd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+pi-browser-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+libc.workspace = true
+tempfile.workspace = true
