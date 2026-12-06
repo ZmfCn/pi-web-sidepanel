@@ -1,10 +1,10 @@
-const PI_WEB = 'http://127.0.0.1:30141';
+import {DEFAULT_ADDRESS, effectiveAddress, sameService} from './address.mjs';
 
-export function allowedTarget(value) {
+export function allowedTarget(value, panelAddress = DEFAULT_ADDRESS) {
   try {
     const url = new URL(value);
     return (url.protocol === 'http:' || url.protocol === 'https:') &&
-      url.origin !== PI_WEB && !(url.port === '30141' && ['localhost', '[::1]'].includes(url.hostname)) &&
+      !sameService(url.href, DEFAULT_ADDRESS) && !sameService(url.href, effectiveAddress(panelAddress)) &&
       url.hostname !== 'chromewebstore.google.com' &&
       !(url.hostname === 'chrome.google.com' && /^\/webstore(?:\/|$)/.test(url.pathname));
   } catch {

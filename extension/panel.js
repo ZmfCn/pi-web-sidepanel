@@ -1,4 +1,5 @@
 import {allowedTarget, extractPage} from './read-page.js';
+import {ADDRESS_KEY, DEFAULT_ADDRESS, effectiveAddress, normalizeAddress} from './address.mjs';
 
 const HOST = 'io.pi_web_sidepanel.browser';
 const VERSION = 1;
@@ -18,6 +19,78 @@ let attempt = 0;
 let retry;
 let readJob;
 let windowEpoch = 0;
+let panelAddress;
+let addressRevision = 0;
+
+const addressForm = document.getElementById('address-form');
+const addressInput = document.getElementById('address');
+const addressError = document.getElementById('address-error');
+const addressSettings = document.getElementById('address-settings');
+const openInTab = document.getElementById('open-in-tab');
+const website = document.querySelector('iframe');
+
+function showAddressError(message) {
+  addressError.textContent = message;
+  addressError.hidden = !message;
+}
+
+function applyAddress(value) {
+  const address = effectiveAddress(value);
+  addressInput.value = address;
+  openInTab.href = address;
+  if (panelAddress !== address) {
+    // A configuration change also invalidates a page read already in progress.
+    windowEpoch++;
+    panelAddress = address;
+    website.src = address;
+  }
+}
+
+async function saveAddress(value) {
+  const address = normalizeAddress(value);
+  if (!address) {
+    showAddressError('Enter a valid HTTP or HTTPS URL without a username or password.');
+    return;
+  }
+  const buttons = addressForm.querySelectorAll('button');
+  buttons.forEach(button => { button.disabled = true; });
+  const revisionBeforeSave = addressRevision;
+  try {
+    await chrome.storage.local.set({[ADDRESS_KEY]: address});
+    // A newer storage change from another panel must not be overwritten.
+    if (addressRevision === revisionBeforeSave) applyAddress(address);
+    showAddressError('');
+    addressSettings.open = false;
+  } catch {
+    showAddressError('Could not save the address. Please try again.');
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
+addressForm.addEventListener('submit', event => {
+  event.preventDefault();
+  void saveAddress(addressInput.value);
+});
+document.getElementById('address-reset').addEventListener('click', () => { void saveAddress(DEFAULT_ADDRESS); });
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !(ADDRESS_KEY in changes)) return;
+  addressRevision++;
+  applyAddress(changes[ADDRESS_KEY].newValue);
+  showAddressError('');
+});
+
+// Register the listener first so a simultaneous change cannot be overwritten
+// by an older async storage.get result.
+const initialRevision = addressRevision;
+try {
+  const stored = await chrome.storage.local.get(ADDRESS_KEY);
+  if (addressRevision === initialRevision) applyAddress(stored[ADDRESS_KEY]);
+} catch {
+  if (addressRevision === initialRevision) applyAddress(DEFAULT_ADDRESS);
+  showAddressError('Could not load the saved address; using the default.');
+  addressSettings.open = true;
+}
 
 chrome.windows.onFocusChanged.addListener(() => { windowEpoch++; });
 chrome.tabs.onActivated.addListener(({windowId}) => {
@@ -46,7 +119,7 @@ async function capture(job, operation) {
     if (!tab || tab.id === undefined) return failure('NO_TAB');
     job.tab = tab.id;
     if (tab.status === 'loading' || tab.pendingUrl || epoch !== windowEpoch || job.cancelled) return failure('PAGE_CHANGED');
-    if (!allowedTarget(tab.url)) return failure('RESTRICTED_PAGE');
+    if (!allowedTarget(tab.url, panelAddress)) return failure('RESTRICTED_PAGE');
 
     const [start] = await chrome.scripting.executeScript({
       target: {tabId: tab.id},

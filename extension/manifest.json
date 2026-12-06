@@ -5,12 +5,12 @@
   "version": "0.1.0",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArUx+YXIbQeYtp8lRGWSN1GjHPToZCknaRUmNEULdrxjLO7C9YhxnhpAoaTvWyybCrr4dGD7ygnkDu013jk4q1WTKOY2Ney3p1jDi0rNH/nL55ASfK+oqr0enFmf0EiTFfn3MN46daEZ+etmR/5FlGw7Ddmc5dKJG5Fu32bFXflZZyCqLVdPlv6wZfzdhiN7430OvBdMkcIR2ZJ3B/0uVm3uiNLmJJm1VLgaWypjTnWUl1cqh+UJNCthhaDL0gGRBVGQMkP5I2Amn2jZ1ihsujIgcjYQ1C+xQ056kVsKTxUQXFo+DIncMxnCA1+BlLk3TCsOaaMT8W9mVp8smRgco2QIDAQAB",
-  "permissions": ["sidePanel", "scripting", "nativeMessaging"],
+  "permissions": ["sidePanel", "scripting", "nativeMessaging", "storage"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Open Pi Web side panel" },
   "side_panel": { "default_path": "panel.html" },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; frame-src http://127.0.0.1:30141"
+    "extension_pages": "script-src 'self'; object-src 'none'; frame-src http: https:"
   }
 }

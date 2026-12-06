@@ -10,17 +10,29 @@
 <body>
   <header>
     <div class="bar">
-      <strong>Pi Web</strong>
-      <a href="http://127.0.0.1:30141/" target="_blank" rel="noopener noreferrer">Open in tab ↗</a>
+      <strong>Side Panel</strong>
+      <a id="open-in-tab" href="http://127.0.0.1:30141/" target="_blank" rel="noopener noreferrer">Open in tab ↗</a>
     </div>
+    <details id="address-settings">
+      <summary>Change address</summary>
+      <form id="address-form" novalidate>
+        <label for="address">Side panel address</label>
+        <div class="address-row">
+          <input id="address" type="url" required autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:30141/">
+          <button type="submit">Save</button>
+          <button type="button" id="address-reset">Reset</button>
+        </div>
+        <p id="address-error" role="alert" hidden></p>
+      </form>
+    </details>
     <div id="status" role="status">Connecting to browser bridge…</div>
     <details>
       <summary>About tab access</summary>
       <p>While connected, any local process running as your macOS user can request visible text or selected text from the active tab in this Chrome window without confirmation. The caller may send it to a model. Close this panel to stop access.</p>
-      <p>If Pi Web cannot load below, make sure it is running and allows this extension in <code>PI_WEB_FRAME_ANCESTORS</code>.</p>
+      <p>If the page cannot load below, make sure it is running and permits embedding. Pi Web needs this extension in <code>PI_WEB_FRAME_ANCESTORS</code>. Some sites block embedding or require login.</p>
     </details>
     <div id="last-read" aria-live="polite" hidden></div>
   </header>
-  <iframe title="Pi Web" src="http://127.0.0.1:30141/"></iframe>
+  <iframe title="Side panel website"></iframe>
 </body>
 </html>

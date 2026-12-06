@@ -1,4 +1,4 @@
-# Pi Web Side Panel
+# Browser Chat Side Panel
 
 **一边浏览网页，一边和 Pi 对话。** 在 Chrome 侧边栏打开原版 [Pi Web](https://github.com/agegr/pi-web)，也可以用通用 CLI 读取当前标签页的正文或选中文字。
 
@@ -8,7 +8,7 @@
 
 ## 功能
 
-- **侧栏聊天**：复用 Pi Web 的会话、登录和流式回复；需要更多空间时可以打开完整标签页。
+- **侧栏聊天**：默认打开 Pi Web，可在侧栏顶部切换到 Orca Web 等允许嵌入的 HTTP/HTTPS 地址；需要更多空间时可以打开完整标签页。
 - **按需读网页**：读取当前活动标签页的正文或选区。同一窗口切换标签页后，下次请求自动跟随，不逐次确认。
 - **不绑定 Pi**：浏览器读取通过独立的 Rust 服务与 CLI 提供。终端、Pi 或其他有 shell 权限的 Agent 均可调用，无需安装 Pi 插件或输入配对码。
 
@@ -21,8 +21,8 @@
 ### 1. 安装本地服务和 CLI
 
 ```sh
-git clone https://github.com/ZmfCn/pi-web-sidepanel.git
-cd pi-web-sidepanel
+git clone https://github.com/ZmfCn/browser-chat-sidepanel.git
+cd browser-chat-sidepanel
 cargo build --release --locked
 mkdir -p "$HOME/.local/bin"
 install -m 755 target/release/pi-browserd target/release/pi-browser "$HOME/.local/bin/"
@@ -54,6 +54,8 @@ pi-web --no-open
 如果 Pi Web 已在运行，请更新原服务的启动环境后重启，不要起第二个同端口实例。保留现有密码和其他安全配置，不要使用通配符放行。
 
 打开要阅读的网页，点扩展图标。看到 **Browser bridge connected** 后，运行 `pi-browser status` 确认 `"panel":true`。
+
+侧栏顶部点击 **Change address** 可输入完整的 HTTP/HTTPS 地址，点击 **Save** 立即切换，设置会保存在当前 Chrome 配置文件中。点击 **Reset** 可恢复默认 Pi Web 地址。例如本机 Orca Web 可填写 `http://127.0.0.1:6768/`；实际端口以 Orca 配置为准，Orca 可能要求单独配对。目标网站必须允许 iframe 嵌入，且其登录、Cookie 策略和窄屏布局可能影响使用；无法嵌入时可用 **Open in tab**。切换地址不影响本地服务或 CLI。
 
 ## 命令行
 
@@ -95,6 +97,7 @@ cp -R skills/pi-browser-tab "$HOME/.agents/skills/"
 - 本地服务不监听 TCP。Chrome 通过 **Native Messaging** 连接 Rust Host，CLI 通过仅当前用户可访问的 **Unix socket** 连接服务。
 - **侧栏连接期间，同一 macOS 用户下的其他进程也能调用 CLI 读取当前页，无需确认。** 扩展和服务不保存正文；调用方可能保存结果或发给模型。关闭侧栏或停止服务即可停止读取。
 - 仅按请求读取一个已聚焦 Chrome 窗口中的活动标签页主文档。不读表单、可编辑区、隐藏内容、iframe、Cookie 或浏览器存储；不提供点击、输入、导航或任意脚本执行。返回的 URL 移除凭证、查询参数和片段。
+- 为避免 CLI 误读对话，默认 Pi Web 地址和当前配置地址所在的站点不会被 `pi-browser page text` 或 `page selection` 读取。扩展会将输入的完整地址（包括路径、查询参数和片段）保存在 Chrome 本地存储中；请勿在地址里放令牌或其他敏感信息，用户名和密码形式的地址会被拒绝。只配置你信任的网站。
 - `extension/manifest.json` 中的 `key` 是用于固定 Chrome 扩展 ID 的**公钥**，不是私钥、令牌或配对凭据。
 
 ## 开发和测试
@@ -105,6 +108,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo build --workspace --locked
 python3 tests/bridge.py -v
+node --test tests/address.test.mjs
 ```
 
 在 `tests/` 中运行 `python3 -m http.server 30143 --bind 127.0.0.1`，打开 `http://127.0.0.1:30143/page.html?test=1#fragment` 验收：正文不应包括 `PRIVATE_` 测试标记，URL 不应有查询参数或片段；选中 `paragraph` 后验证选区读取；关闭侧栏后应返回 `NO_PANEL`。
