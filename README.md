@@ -77,6 +77,19 @@ pi-web --no-open
 
 Pi Web 的 **Chat only** 模式没有 shell 工具，不能直接调用 CLI。
 
+### Agent Skill（可选）
+
+[`pi-browser-tab`](skills/pi-browser-tab/SKILL.md) 教 Agent 何时调用 CLI、如何区分正文和选区，以及读取失败时怎么提示。它不替代上面的 CLI 和扩展安装。
+
+在仓库根目录运行以下命令，将 skill 安装到 Pi 能发现的用户目录：
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+cp -R skills/pi-browser-tab "$HOME/.agents/skills/"
+```
+
+在 Pi 中执行 `/reload`，或者重新打开会话，然后可以直接说「总结当前网页」，也可以显式调用 `/skill:pi-browser-tab 总结当前网页`。其他兼容 Agent Skills 的工具可将该目录放入各自的 skills 路径。
+
 ## 权限与隐私
 
 - 本地服务不监听 TCP。Chrome 通过 **Native Messaging** 连接 Rust Host，CLI 通过仅当前用户可访问的 **Unix socket** 连接服务。
